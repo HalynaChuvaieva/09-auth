@@ -1,4 +1,3 @@
-```markdown
 # NoteHub
 
 **NoteHub** is a full-stack personal note-management web application built with **Next.js (App Router)**, **React 19**, and **TypeScript**. It enables users to securely register, authenticate via HTTP-only cookies, manage their profile, and organize personal notes with tag filtering, debounced search, pagination, and persistent local drafts.
