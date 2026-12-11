@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+```markdown
+# NoteHub
 
-## Getting Started
+**NoteHub** is a full-stack personal note-management web application built with **Next.js (App Router)**, **React 19**, and **TypeScript**. It enables users to securely register, authenticate via HTTP-only cookies, manage their profile, and organize personal notes with tag filtering, debounced search, pagination, and persistent local drafts.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Cookie-Based Authentication & Session Refresh:**
+  - User registration (`/sign-up`), login (`/sign-in`), and logout flows proxied through Next.js Route Handlers (`/api/auth/*`) that parse and store `accessToken` and `refreshToken` in secure cookies.
+  - Automatic server-side session renewal (`proxy.ts` & `/api/auth/session`) using `refreshToken` when `accessToken` expires.
+  - Route protection separating public auth routes (`/sign-in`, `/sign-up`) from private routes (`/profile`, `/notes/filter/*`).
+- **Notes Management (CRUD):**
+  - Create, view, and delete notes categorized by tags (`Todo`, `Work`, `Personal`, `Meeting`, `Shopping`).
+  - **Intercepting & Parallel Routes (`@modal`):** Instant note preview in a modal overlay when navigating from the notes list, with fallback to a dedicated full-page view (`/notes/[id]`).
+- **Search, Filtering & Pagination:**
+  - Tag-based sidebar navigation using catch-all dynamic routes (`/notes/filter/[...slug]`) and parallel `@sidebar` slots.
+  - Debounced keyword search (`use-debounce`) combined with server-paginated queries (`12` notes per page) powered by **TanStack Query** (`keepPreviousData`).
+- **Persistent Note Drafts:**
+  - Automatically saves unsaved note inputs (`title`, `content`, `tag`) to `localStorage` via **Zustand** (`persist` middleware) so users never lose progress.
+- **User Profile Management:**
+  - View and update user profile details (`username`) synchronized across Zustand global state and backend API (`/api/users/me`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- **Framework:** Next.js 16 (App Router, Route Handlers, Parallel & Intercepting Routes)
+- **UI & Language:** React 19, TypeScript 5, CSS Modules, Google Fonts (`Roboto`)
+- **State & Data Fetching:** TanStack Query v5, Zustand v5 (with `persist` middleware), Axios
+- **Forms & Validation:** Formik, Yup, React Actions
+- **Utilities:** `use-debounce`, `cookie`, `react-paginate`
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+├── app/
+│   ├── (auth routes)/          # Public authentication pages (/sign-in, /sign-up)
+│   ├── (private routes)/       # Protected pages (/profile, /notes/filter/[...slug], /notes/[id], /notes/action/create)
+│   ├── @modal/                 # Parallel & intercepting route for note preview modals
+│   ├── api/                    # Next.js BFF Route Handlers (auth, notes, users/me)
+│   ├── layout.tsx              # Root layout with TanStackProvider & AuthProvider
+│   └── page.tsx                # Landing page
+├── components/                 # Reusable UI components (Header, Footer, NoteForm, NoteList, Modal, Pagination, SearchBox)
+├── lib/
+│   ├── api/                    # Axios instances and typed client/server API helpers
+│   └── store/                  # Zustand stores (authStore, noteStore)
+├── types/                      # TypeScript interfaces (Note, User)
+└── proxy.ts                    # Request interception, route guards, and token refresh logic
